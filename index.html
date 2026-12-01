@@ -21,42 +21,7 @@
   }
   body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); min-height: 100vh; }
 
-  /* SETUP SCREEN */
-  #setupScreen {
-    min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, var(--navy) 0%, var(--green) 100%);
-    padding: 20px;
-  }
-  .setup-box {
-    background: #fff; border-radius: 20px; padding: 32px;
-    width: 100%; max-width: 520px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.3);
-  }
-  .setup-logo { text-align: center; margin-bottom: 24px; }
-  .setup-logo .emoji { font-size: 48px; }
-  .setup-logo h1 { font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 8px; }
-  .setup-logo p { font-size: 13px; color: var(--muted); margin-top: 4px; }
-  .step { display: none; }
-  .step.active { display: block; }
-  .step-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
-  .step-num { background: var(--navy); color: #fff; border-radius: 50%; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
-  .field { margin-bottom: 12px; }
-  .field label { font-size: 11px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
-  .field input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1.5px solid var(--border); font-size: 13px; outline: none; transition: border 0.15s; }
-  .field input:focus { border-color: var(--navy); }
-  .field input.mono { font-family: 'Courier New', monospace; font-size: 12px; }
-  .hint { background: #f4f7fb; border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.6; }
-  .hint code { background: #e0e6f0; padding: 1px 5px; border-radius: 4px; font-size: 11px; color: var(--navy); }
-  .hint a { color: var(--navy); font-weight: 700; }
-  .btn-primary { width: 100%; padding: 12px; border-radius: 10px; border: none; background: var(--navy); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 4px; transition: opacity 0.15s; }
-  .btn-primary:hover { opacity: 0.88; }
-  .btn-secondary { width: 100%; padding: 10px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; color: var(--muted); font-weight: 600; font-size: 13px; cursor: pointer; margin-top: 8px; }
-  .setup-footer { text-align: center; margin-top: 14px; font-size: 11px; color: #a0aab8; }
-  .img-guide { width: 100%; border-radius: 8px; border: 1px solid var(--border); margin: 10px 0; }
-
   /* MAIN APP */
-  #app { display: none; }
-
   .header { background: linear-gradient(135deg, var(--navy) 0%, var(--green) 100%); position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,0.25); }
   .header-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; height: 62px; }
   .brand { display: flex; align-items: center; gap: 12px; }
@@ -144,89 +109,6 @@
 </head>
 <body>
 
-<!-- ═══════════════════════════════════════════════════════════════════
-     TELA DE CONFIGURAÇÃO FIREBASE (aparece só na primeira vez)
-═══════════════════════════════════════════════════════════════════ -->
-<div id="setupScreen" style="display:none" style="display:none">
-  <div class="setup-box">
-    <div class="setup-logo">
-      <div class="emoji">⚙️</div>
-      <h1>Termoplast</h1>
-      <p>Portal de Sistemas — Configuração inicial</p>
-    </div>
-
-    <!-- STEP 1: Criar projeto Firebase -->
-    <div class="step active" id="step1">
-      <div class="step-title"><span class="step-num">1</span> Criar projeto no Firebase</div>
-      <div class="hint">
-        1. Acesse <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a><br>
-        2. Clique em <code>Adicionar projeto</code><br>
-        3. Nome: <code>termoplast-portal</code> → Continue → Continue → Criar projeto<br>
-        4. Aguarde criar e clique em <strong>Continuar</strong>
-      </div>
-      <button class="btn-primary" onclick="goStep(2)">Já criei o projeto →</button>
-    </div>
-
-    <!-- STEP 2: Ativar Realtime Database -->
-    <div class="step" id="step2">
-      <div class="step-title"><span class="step-num">2</span> Ativar o Realtime Database</div>
-      <div class="hint">
-        1. No menu lateral esquerdo, clique em <code>Criação</code> → <code>Realtime Database</code><br>
-        2. Clique em <strong>Criar banco de dados</strong><br>
-        3. Localização: escolha <code>Estados Unidos (us-central1)</code><br>
-        4. Regras de segurança: selecione <strong>"Iniciar no modo de teste"</strong> → Ativar
-      </div>
-      <button class="btn-primary" onclick="goStep(3)">Banco criado →</button>
-      <button class="btn-secondary" onclick="goStep(1)">← Voltar</button>
-    </div>
-
-    <!-- STEP 3: Copiar a URL do banco -->
-    <div class="step" id="step3">
-      <div class="step-title"><span class="step-num">3</span> Copiar a URL do banco</div>
-      <div class="hint">
-        Na página do Realtime Database você verá uma URL assim:<br><br>
-        <code>https://termoplast-portal-default-rtdb.firebaseio.com/</code><br><br>
-        Copie essa URL completa (incluindo o <code>https://</code> e a <code>/</code> final).
-      </div>
-      <div class="field">
-        <label>URL do Realtime Database</label>
-        <input type="url" id="fbUrl" class="mono" placeholder="https://seu-projeto-default-rtdb.firebaseio.com/">
-      </div>
-      <button class="btn-primary" onclick="goStep4()">Próximo →</button>
-      <button class="btn-secondary" onclick="goStep(2)">← Voltar</button>
-    </div>
-
-    <!-- STEP 4: Configurar regras -->
-    <div class="step" id="step4">
-      <div class="step-title"><span class="step-num">4</span> Ajustar regras de acesso</div>
-      <div class="hint">
-        1. No Realtime Database, clique na aba <code>Regras</code><br>
-        2. Substitua o conteúdo por:<br><br>
-        <code>{<br>&nbsp;"rules": {<br>&nbsp;&nbsp;".read": true,<br>&nbsp;&nbsp;".write": true<br>&nbsp;}<br>}</code><br><br>
-        3. Clique em <strong>Publicar</strong><br><br>
-        ⚠️ Isso permite leitura/escrita pública. Para produção, proteja com autenticação Firebase.
-      </div>
-      <button class="btn-primary" onclick="goStep(5)">Regras configuradas →</button>
-      <button class="btn-secondary" onclick="goStep(3)">← Voltar</button>
-    </div>
-
-    <!-- STEP 5: Concluir -->
-    <div class="step" id="step5">
-      <div class="step-title"><span class="step-num">5</span> Tudo pronto!</div>
-      <div class="hint">
-        ✅ Firebase configurado com sucesso.<br><br>
-        Agora <strong>todos os dispositivos</strong> que abrirem este portal verão os mesmos sistemas em tempo real. Qualquer alteração feita pelo admin aparece instantaneamente para todos.
-      </div>
-      <button class="btn-primary" onclick="initApp()">🚀 Abrir o Portal</button>
-    </div>
-
-    <div class="setup-footer">Termoplast Indústria Plástica · termoplastind.com.br</div>
-  </div>
-</div>
-
-<!-- ═══════════════════════════════════════════════════════════════════
-     APP PRINCIPAL
-═══════════════════════════════════════════════════════════════════ -->
 <div id="app" style="display:block">
 
   <header class="header">
@@ -270,29 +152,37 @@
 <div class="toast" id="toast"></div>
 
 <!-- MODAL LOGIN ADMIN -->
-<div class="overlay" id="loginOverlay" onclick="closeOverlay('loginOverlay')">
-  <div class="modal" onclick="event.stopPropagation()">
+<div class="overlay" id="loginOverlay" onclick="closeLogin()">
+  <form class="modal" onclick="event.stopPropagation()" onsubmit="doLogin(event)">
     <div style="text-align:center;margin-bottom:18px">
       <div style="font-size:40px">🔐</div>
       <div class="modal-title" style="margin-top:8px;margin-bottom:4px">Acesso Administrador</div>
-      <div style="font-size:13px;color:#6b7a8d">Insira a senha para gerenciar os sistemas</div>
+      <div style="font-size:13px;color:#6b7a8d">Entre com seu e-mail e senha para gerenciar os sistemas</div>
     </div>
     <div class="mfield">
-      <label>Senha</label>
-      <input type="password" id="adminPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      <label for="adminEmail">E-mail</label>
+      <input type="email" id="adminEmail" autocomplete="username" required>
     </div>
-    <button class="btn-save" style="width:100%;margin-top:6px" onclick="doLogin()">Entrar</button>
-    <div style="text-align:center;margin-top:10px;font-size:11px;color:#a0aab8">Senha padrão: <strong>termoplast2024</strong></div>
-  </div>
+    <div class="mfield">
+      <label for="adminPass">Senha</label>
+      <input type="password" id="adminPass" autocomplete="current-password" required>
+      <label style="display:flex;align-items:center;gap:6px;margin-top:8px;text-transform:none;letter-spacing:0;cursor:pointer">
+        <input type="checkbox" id="showPass" style="width:auto" onchange="togglePass()"> Mostrar senha
+      </label>
+    </div>
+    <div id="loginMsg" role="alert" style="min-height:18px;font-size:12px;color:#c0392b;margin-bottom:6px"></div>
+    <button type="submit" class="btn-save" id="btnLogin" style="width:100%">Entrar</button>
+    <button type="button" id="btnReset" onclick="resetPassword()" style="width:100%;margin-top:12px;border:none;background:none;color:#0d2d5a;font-size:12px;font-weight:600;cursor:pointer">Esqueci a senha</button>
+  </form>
 </div>
 
 <!-- MODAL FORM SISTEMA -->
 <div class="overlay" id="formOverlay" onclick="closeOverlay('formOverlay')">
   <div class="modal" onclick="event.stopPropagation()">
     <div class="modal-title" id="formTitle">➕ Novo Sistema</div>
-    <div class="mfield"><label>Nome do sistema</label><input type="text" id="fName" placeholder="Ex: CRM Clientes" oninput="updatePreview()"></div>
-    <div class="mfield"><label>Descrição</label><input type="text" id="fDesc" placeholder="Breve descrição" oninput="updatePreview()"></div>
-    <div class="mfield"><label>URL (link)</label><input type="url" id="fUrl" placeholder="https://..."></div>
+    <div class="mfield"><label>Nome do sistema</label><input type="text" id="fName" maxlength="80" placeholder="Ex: CRM Clientes" oninput="updatePreview()"></div>
+    <div class="mfield"><label>Descrição</label><input type="text" id="fDesc" maxlength="200" placeholder="Breve descrição" oninput="updatePreview()"></div>
+    <div class="mfield"><label>URL (link)</label><input type="url" id="fUrl" maxlength="2000" placeholder="https://..."></div>
     <div class="mfield"><label>Categoria</label>
       <select id="fCat">
         <option>Gestão</option><option>Comercial</option><option>Industrial</option>
@@ -317,279 +207,379 @@
 
 <!-- ═══ FIREBASE SDK (CDN) ═══ -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="config.js"></script>
 
 <script>
 // ─── CONFIGURAÇÃO ────────────────────────────────────────────────────────────
-const ADMIN_PASS  = 'termoplast2024';
-const LS_KEY = 'tp_firebase_url'; localStorage.setItem(LS_KEY, 'https://termoplast-portal-default-rtdb.firebaseio.com/');
-const DB_PATH     = 'portal/systems';
-
+// A permissão de administrador é conferida pelo Firebase (database.rules.json).
+// Esconder botões aqui é só visual; não é o que protege os dados.
+const CONFIG  = window.FIREBASE_CONFIG || {};
+const DB_PATH = 'portal/systems';
 const ICONS  = ['📊','💼','🏭','🦺','🧮','🏦','📦','🚚','👥','📋','🔧','📈','💡','🔒','🌐','📱','📂','⚡','🎯','🛠️'];
 const COLORS = ['#0d2d5a','#0f6e56','#1a5276','#7d6608','#922b21','#6c3483','#1a7b4a','#b03a2e','#117a65','#784212','#1f618d','#515a5a'];
 
-const DEFAULT_SYSTEMS = [
-  { id:'1', name:'Dashboard Gerencial',        description:'KPIs executivos, comercial, financeiro, industrial',     icon:'📊', url:'#', category:'Gestão',        color:'#0d2d5a' },
-  { id:'2', name:'Sistema de Vendas',          description:'Indicadores comerciais, metas, discounts, produtos',     icon:'💼', url:'#', category:'Comercial',      color:'#0f6e56' },
-  { id:'3', name:'MES – Controle de Produção', description:'OEE, turnos, matéria-prima, kardex, auditoria',         icon:'🏭', url:'#', category:'Industrial',      color:'#1a5276' },
-  { id:'4', name:'Gestão de NRs',              description:'Treinamentos, conformidade NR-01 a NR-35, vencimentos',  icon:'🦺', url:'#', category:'RH / Segurança', color:'#7d6608' },
-  { id:'5', name:'Simulador de Vendas',        description:'Precificação, margem, ponto de equilíbrio',              icon:'🧮', url:'#', category:'Comercial',      color:'#922b21' },
-  { id:'6', name:'Controle de Boletos',        description:'BB, Itaú, Safra – dois CNPJs',                           icon:'🏦', url:'#', category:'Financeiro',     color:'#6c3483' },
-];
-
-// ─── STATE ────────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
 let db        = null;
+let auth      = null;
 let systems   = [];
 let isAdmin   = false;
+let authCheck = 0;
 let filterCat = 'Todos';
 let editingId = null;
 let selIcon   = '🔧';
 let selColor  = '#0d2d5a';
-let currentStep = 1;
-let savedFbUrl  = '';
-
-// ─── SETUP WIZARD ─────────────────────────────────────────────────────────────
-function goStep(n) {
-  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
-  document.getElementById('step' + n).classList.add('active');
-  currentStep = n;
-}
-
-function goStep4() {
-  const url = document.getElementById('fbUrl').value.trim();
-  if (!url.startsWith('https://') || !url.includes('firebaseio.com')) {
-    alert('URL inválida. Deve ser no formato:\nhttps://seu-projeto-default-rtdb.firebaseio.com/');
-    return;
-  }
-  savedFbUrl = url.endsWith('/') ? url : url + '/';
-  localStorage.setItem(LS_KEY, savedFbUrl);
-  goStep(4);
-}
 
 function initApp() {
-  const url = savedFbUrl || localStorage.getItem(LS_KEY);
-  if (!url) { goStep(1); return; }
-
-  // Extrair projectId da URL
-  const match = url.match(/https:\/\/([^.]+)\./);
-  const projectId = match ? match[1] : 'termoplast-portal';
-
-  try {
-    const app = firebase.initializeApp({
-      apiKey: 'AIzaSyDummy-não-necessário-para-RTDB',
-      databaseURL: url,
-      projectId: projectId,
-    });
-    db = firebase.database(app);
-  } catch(e) {
-    if (e.code === 'app/duplicate-app') {
-      db = firebase.database();
-    } else {
-      showToast('❌ Erro ao conectar ao Firebase. Verifique a URL.', 'error');
-      return;
-    }
-  }
-
-  document.getElementById('setupScreen').style.display = 'none';
-  document.getElementById('app').style.display = 'block';
-
   setSyncStatus('connecting');
+  try {
+    const authReady = !!CONFIG.apiKey && CONFIG.apiKey !== 'COLE_AQUI';
+    firebase.initializeApp(authReady ? CONFIG : { databaseURL: CONFIG.databaseURL });
+    db = firebase.database();
+    if (authReady) {
+      auth = firebase.auth();
+      auth.languageCode = 'pt-BR';
+      auth.onAuthStateChanged(checkAdmin);
+    }
+  } catch (e) {
+    console.error(e);
+    setSyncStatus('error');
+    showMessage('⚠️', 'Não foi possível iniciar o portal. Confira o arquivo config.js.');
+    return;
+  }
   listenSystems();
 }
 
-// ─── FIREBASE REALTIME ────────────────────────────────────────────────────────
+// ─── DADOS ────────────────────────────────────────────────────────────────────
 function listenSystems() {
+  db.ref('.info/connected').on('value', s => setSyncStatus(s.val() ? 'connected' : 'connecting'));
   db.ref(DB_PATH).on('value', snap => {
-    setSyncStatus('connected');
-    const val = snap.val();
-    if (val) {
-      systems = Object.values(val).sort((a,b) => (a.order||0)-(b.order||0));
-    } else {
-      // Primeiro acesso: salvar defaults
-      writeSystemsToDb(DEFAULT_SYSTEMS);
-      systems = DEFAULT_SYSTEMS;
-    }
+    const list = [];
+    snap.forEach(child => {
+      const s = child.val();
+      if (s && typeof s === 'object') list.push(normalize(child.key, s));
+    });
+    systems = list.sort((a, b) => a.order - b.order);
+    if (!getCats().includes(filterCat)) filterCat = 'Todos';
     render();
   }, err => {
+    console.error(err);
     setSyncStatus('error');
-    showToast('⚠️ Erro de conexão com Firebase.', 'error');
+    showMessage('⚠️', 'Não foi possível carregar os sistemas.');
   });
 }
 
-function writeSystemsToDb(list) {
-  const obj = {};
-  list.forEach((s, i) => { obj[s.id] = { ...s, order: i }; });
-  db.ref(DB_PATH).set(obj)
-    .then(() => showToast('✅ Salvo! Todos os usuários verão agora.', 'success'))
-    .catch(() => showToast('❌ Erro ao salvar no Firebase.', 'error'));
+function normalize(id, s) {
+  return {
+    id,
+    name:        String(s.name || 'Sem nome'),
+    description: String(s.description || ''),
+    url:         String(s.url || ''),
+    category:    String(s.category || 'Outros'),
+    icon:        String(s.icon || '🔧'),
+    color:       /^#[0-9a-f]{6}$/i.test(s.color) ? s.color : '#0d2d5a',
+    order:       Number(s.order) || 0,
+  };
+}
+
+// Só aceita links http/https (bloqueia, por exemplo, "javascript:").
+function safeUrl(value) {
+  if (!/^https?:\/\/\S+$/i.test(value)) return null;
+  try { return new URL(value).href; } catch { return null; }
 }
 
 function setSyncStatus(status) {
-  const dot   = document.getElementById('syncDot');
-  const label = document.getElementById('syncLabel');
-  if (status === 'connected')   { dot.style.background = '#2ecc71'; label.textContent = 'Sincronizado'; }
-  if (status === 'connecting')  { dot.style.background = '#f39c12'; label.textContent = 'Conectando…'; }
-  if (status === 'error')       { dot.style.background = '#e74c3c'; label.textContent = 'Offline'; }
+  const [color, text] = {
+    connected:  ['#2ecc71', 'Sincronizado'],
+    connecting: ['#f39c12', 'Conectando…'],
+    error:      ['#e74c3c', 'Offline'],
+  }[status];
+  $('syncDot').style.background = color;
+  $('syncLabel').textContent = text;
 }
 
-// ─── RENDER ───────────────────────────────────────────────────────────────────
+// ─── RENDER (sempre com textContent: nada vindo do banco vira HTML) ───────────
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
 function getCats() { return ['Todos', ...new Set(systems.map(s => s.category))]; }
 
 function renderCatPills() {
-  document.getElementById('catPills').innerHTML = getCats().map(c =>
-    `<button class="cat-pill${c===filterCat?' active':''}" onclick="setFilter('${c}')">${c}</button>`
-  ).join('');
+  $('catPills').replaceChildren(...getCats().map(c => {
+    const b = el('button', 'cat-pill' + (c === filterCat ? ' active' : ''), c);
+    b.onclick = () => { filterCat = c; render(); };
+    return b;
+  }));
 }
 
-function setFilter(cat) { filterCat = cat; renderCatPills(); renderCards(); }
+function showMessage(icon, text) {
+  const box = el('div', 'empty');
+  box.append(el('div', 'empty-icon', icon), el('p', '', text));
+  $('gridArea').replaceChildren(box);
+}
 
 function renderCards() {
-  const q = document.getElementById('searchInput').value.toLowerCase();
-  const list = systems.filter(s => {
-    const ms = !q || s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q);
-    const mc = filterCat === 'Todos' || s.category === filterCat;
-    return ms && mc;
+  const q = $('searchInput').value.toLowerCase();
+  const list = systems.filter(s =>
+    (!q || s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)) &&
+    (filterCat === 'Todos' || s.category === filterCat));
+
+  if (!list.length) { showMessage('🔍', 'Nenhum sistema encontrado.'); return; }
+
+  const grid = el('div', 'grid' + (isAdmin ? ' admin-mode' : ''));
+  list.forEach(s => {
+    const card = el('div', 'card');
+    const bar  = el('div', 'card-bar');
+    bar.style.background = s.color;
+
+    const href = safeUrl(s.url);
+    const body = el(href ? 'a' : 'div', 'card-body');
+    if (href) { body.href = href; body.target = '_blank'; body.rel = 'noopener noreferrer'; }
+    else body.title = 'Link não configurado';
+
+    const cat = el('div', 'card-cat', s.category);
+    cat.style.color = s.color;
+    body.append(el('div', 'card-icon', s.icon), cat, el('div', 'card-name', s.name), el('div', 'card-desc', s.description));
+    card.append(bar, body);
+
+    if (isAdmin) {
+      const actions = el('div', 'card-actions');
+      const edit = el('button', 'card-btn btn-edit', '✏️ Editar');
+      const del  = el('button', 'card-btn btn-del', '🗑️ Remover');
+      edit.onclick = () => openForm(s.id);
+      del.onclick  = () => deleteSystem(s.id);
+      actions.append(edit, del);
+      card.append(actions);
+    }
+    grid.append(card);
   });
-
-  if (!list.length) {
-    document.getElementById('gridArea').innerHTML =
-      `<div class="empty"><div class="empty-icon">🔍</div><p>Nenhum sistema encontrado.</p></div>`;
-    return;
-  }
-
-  document.getElementById('gridArea').innerHTML =
-    `<div class="grid ${isAdmin?'admin-mode':''}">${list.map(s => `
-      <div class="card">
-        <div class="card-bar" style="background:${s.color}"></div>
-        <a class="card-body" href="${s.url}" target="_blank" rel="noopener">
-          <div class="card-icon">${s.icon}</div>
-          <div class="card-cat" style="color:${s.color}">${s.category}</div>
-          <div class="card-name">${s.name}</div>
-          <div class="card-desc">${s.description}</div>
-        </a>
-        <div class="card-actions">
-          <button class="card-btn btn-edit" onclick="openForm('${s.id}')">✏️ Editar</button>
-          <button class="card-btn btn-del"  onclick="deleteSystem('${s.id}')">🗑️ Remover</button>
-        </div>
-      </div>`).join('')}</div>`;
+  $('gridArea').replaceChildren(grid);
 }
 
 function render() { renderCatPills(); renderCards(); }
 
-// ─── ADMIN ────────────────────────────────────────────────────────────────────
-function toggleAdmin() {
-  if (isAdmin) {
-    isAdmin = false;
-    document.getElementById('btnNew').style.display = 'none';
-    document.getElementById('btnAdminToggle').textContent = '⚙️ Admin';
-    showToast('🔒 Modo admin desativado.', 'info');
-    renderCards();
-  } else {
-    openOverlay('loginOverlay');
-    setTimeout(() => document.getElementById('adminPass').focus(), 100);
+// ─── LOGIN ────────────────────────────────────────────────────────────────────
+function setAdmin(value) {
+  isAdmin = value;
+  $('btnNew').style.display = value ? '' : 'none';
+  $('btnAdminToggle').textContent = value ? '🔒 Sair Admin' : '⚙️ Admin';
+  if (!value) closeOverlay('formOverlay');
+  if (systems.length) renderCards();
+}
+
+async function checkAdmin(user) {
+  const check = ++authCheck;
+  if (!user) { setAdmin(false); return; }
+  try {
+    const snap = await db.ref('admins/' + user.uid).once('value');
+    if (check !== authCheck) return;
+    if (snap.val() === true) {
+      setAdmin(true);
+      closeLogin();
+      showToast('🔓 Modo administrador ativado.', 'success');
+      return;
+    }
+    await auth.signOut();
+    loginMsg('Esta conta não tem permissão de administrador.');
+  } catch (e) {
+    console.error(e);
+    if (check !== authCheck) return;
+    await auth.signOut().catch(() => {});
+    loginMsg('Não foi possível conferir sua permissão. Tente novamente.');
+  } finally {
+    setBusy(false);
   }
 }
 
-function doLogin() {
-  if (document.getElementById('adminPass').value === ADMIN_PASS) {
-    isAdmin = true;
-    document.getElementById('adminPass').value = '';
-    closeOverlay('loginOverlay');
-    document.getElementById('btnNew').style.display = 'flex';
-    document.getElementById('btnAdminToggle').textContent = '🔒 Sair Admin';
-    showToast('🔓 Modo administrador ativado.', 'success');
-    renderCards();
-  } else {
-    showToast('❌ Senha incorreta.', 'error');
-    document.getElementById('adminPass').select();
+async function toggleAdmin() {
+  if (isAdmin) {
+    try { await auth.signOut(); showToast('🔒 Modo admin desativado.', 'info'); }
+    catch (e) { console.error(e); showToast('❌ Não foi possível sair.', 'error'); }
+    return;
   }
+  loginMsg('');
+  openOverlay('loginOverlay');
+  setTimeout(() => $('adminEmail').focus(), 100);
+}
+
+async function doLogin(event) {
+  event.preventDefault();
+  if (!auth) { loginMsg('O login ainda não foi configurado (config.js).'); return; }
+  loginMsg('');
+  setBusy(true);
+  try {
+    // A sessão termina ao fechar a janela (mais seguro em computador compartilhado).
+    await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+    await auth.signInWithEmailAndPassword($('adminEmail').value.trim(), $('adminPass').value);
+    // checkAdmin() continua a partir daqui.
+  } catch (e) {
+    console.error(e.code || e);
+    setBusy(false);
+    loginMsg(authError(e));
+    $('adminPass').select();
+  }
+}
+
+async function resetPassword() {
+  if (!auth) { loginMsg('O login ainda não foi configurado (config.js).'); return; }
+  const email = $('adminEmail').value.trim();
+  if (!email || !$('adminEmail').checkValidity()) {
+    loginMsg('Preencha um e-mail válido acima e clique de novo.');
+    $('adminEmail').focus();
+    return;
+  }
+  setBusy(true);
+  try {
+    await auth.sendPasswordResetEmail(email);
+    resetSent();
+  } catch (e) {
+    console.error(e.code || e);
+    // Não revela se o e-mail está cadastrado.
+    if (e.code === 'auth/user-not-found') resetSent();
+    else loginMsg(authError(e));
+  } finally {
+    setBusy(false);
+  }
+}
+
+function resetSent() {
+  loginMsg('Se o e-mail estiver cadastrado, você receberá um link. Confira também o spam.', true);
+}
+
+function authError(e) {
+  const code = e.code || '';
+  if (code === 'auth/too-many-requests')      return 'Muitas tentativas. Aguarde alguns minutos e tente de novo.';
+  if (code === 'auth/network-request-failed') return 'Sem conexão. Verifique a internet.';
+  if (code === 'auth/user-disabled')          return 'Esta conta está desativada.';
+  if (code === 'auth/operation-not-allowed')  return 'O login por e-mail e senha não está ativado no Firebase.';
+  if (['auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email', 'auth/invalid-credential',
+       'auth/invalid-login-credentials'].includes(code) || /INVALID_LOGIN_CREDENTIALS/.test(e.message || '')) {
+    return 'E-mail ou senha incorretos.';
+  }
+  return 'Não foi possível concluir. Confira a configuração do Firebase e tente de novo.';
+}
+
+function loginMsg(text, ok = false) {
+  $('loginMsg').textContent = text;
+  $('loginMsg').style.color = ok ? '#0f6e56' : '#c0392b';
+}
+
+function setBusy(busy) {
+  $('btnLogin').disabled = $('btnReset').disabled = busy;
+  $('btnLogin').textContent = busy ? 'Aguarde…' : 'Entrar';
+}
+
+function togglePass() { $('adminPass').type = $('showPass').checked ? 'text' : 'password'; }
+
+function closeLogin() {
+  closeOverlay('loginOverlay');
+  $('adminPass').value = '';
+  $('showPass').checked = false;
+  togglePass();
 }
 
 // ─── FORM ─────────────────────────────────────────────────────────────────────
 function buildIconGrid() {
-  document.getElementById('iconGrid').innerHTML = ICONS.map(ic =>
-    `<button class="icon-btn${ic===selIcon?' sel':''}" onclick="pickIcon('${ic}')">${ic}</button>`
-  ).join('');
+  $('iconGrid').replaceChildren(...ICONS.map(ic => {
+    const b = el('button', 'icon-btn' + (ic === selIcon ? ' sel' : ''), ic);
+    b.type = 'button';
+    b.onclick = () => { selIcon = ic; buildIconGrid(); updatePreview(); };
+    return b;
+  }));
 }
+
 function buildColorGrid() {
-  document.getElementById('colorGrid').innerHTML = COLORS.map(c =>
-    `<div class="color-swatch${c===selColor?' sel':''}" style="background:${c}" onclick="pickColor('${c}')"></div>`
-  ).join('');
+  $('colorGrid').replaceChildren(...COLORS.map(c => {
+    const d = el('div', 'color-swatch' + (c === selColor ? ' sel' : ''));
+    d.style.background = c;
+    d.onclick = () => { selColor = c; buildColorGrid(); updatePreview(); };
+    return d;
+  }));
 }
-function pickIcon(ic)  { selIcon=ic;  buildIconGrid();  updatePreview(); }
-function pickColor(c)  { selColor=c;  buildColorGrid(); updatePreview(); }
+
 function updatePreview() {
-  document.getElementById('prevIcon').textContent = selIcon;
-  document.getElementById('prevName').textContent = document.getElementById('fName').value || 'Nome do sistema';
-  document.getElementById('prevDesc').textContent = document.getElementById('fDesc').value || 'Descrição…';
-  document.getElementById('previewBar').style.borderLeftColor = selColor;
+  $('prevIcon').textContent = selIcon;
+  $('prevName').textContent = $('fName').value || 'Nome do sistema';
+  $('prevDesc').textContent = $('fDesc').value || 'Descrição…';
+  $('previewBar').style.borderLeftColor = selColor;
 }
 
 function openForm(id) {
-  editingId = id;
+  if (!isAdmin) return;
   const s = id ? systems.find(x => x.id === id) : null;
-  document.getElementById('formTitle').textContent = s ? '✏️ Editar Sistema' : '➕ Novo Sistema';
-  document.getElementById('fName').value = s ? s.name : '';
-  document.getElementById('fDesc').value = s ? s.description : '';
-  document.getElementById('fUrl').value  = s ? s.url  : 'https://';
-  document.getElementById('fCat').value  = s ? s.category : 'Gestão';
-  selIcon  = s ? s.icon  : '🔧';
+  editingId = s ? s.id : null;
+  $('formTitle').textContent = s ? '✏️ Editar Sistema' : '➕ Novo Sistema';
+  $('fName').value = s ? s.name : '';
+  $('fDesc').value = s ? s.description : '';
+  $('fUrl').value  = s ? s.url : 'https://';
+  const cat = s ? s.category : 'Gestão';
+  if (![...$('fCat').options].some(o => o.value === cat)) $('fCat').add(new Option(cat, cat));
+  $('fCat').value = cat;
+  selIcon  = s ? s.icon : '🔧';
   selColor = s ? s.color : '#0d2d5a';
   buildIconGrid(); buildColorGrid(); updatePreview();
   openOverlay('formOverlay');
 }
 
-function saveSystem() {
-  const name = document.getElementById('fName').value.trim();
-  const url  = document.getElementById('fUrl').value.trim();
+async function saveSystem() {
+  const name = $('fName').value.trim();
+  const url  = safeUrl($('fUrl').value.trim());
   if (!name) { showToast('❌ Informe o nome do sistema.', 'error'); return; }
-  if (!url)  { showToast('❌ Informe a URL.', 'error'); return; }
+  if (!url)  { showToast('❌ Informe um link completo, começando com https://', 'error'); return; }
 
+  const current = systems.find(s => s.id === editingId);
   const entry = {
     id:          editingId || 'sys_' + Date.now(),
     name, url,
-    description: document.getElementById('fDesc').value.trim(),
-    category:    document.getElementById('fCat').value,
+    description: $('fDesc').value.trim(),
+    category:    $('fCat').value,
     icon:        selIcon,
     color:       selColor,
-    order:       editingId ? (systems.find(s=>s.id===editingId)||{}).order||0 : systems.length,
+    order:       current ? current.order : Math.max(-1, ...systems.map(s => s.order)) + 1,
   };
-
-  db.ref(`${DB_PATH}/${entry.id}`).set(entry)
-    .then(() => { showToast('✅ Salvo para todos os usuários!', 'success'); closeOverlay('formOverlay'); })
-    .catch(() => showToast('❌ Erro ao salvar.', 'error'));
+  try {
+    await db.ref(`${DB_PATH}/${entry.id}`).set(entry);
+    showToast('✅ Salvo para todos os usuários!', 'success');
+    closeOverlay('formOverlay');
+  } catch (e) { writeError(e); }
 }
 
-function deleteSystem(id) {
+async function deleteSystem(id) {
   if (!confirm('Remover este sistema do portal?')) return;
-  db.ref(`${DB_PATH}/${id}`).remove()
-    .then(() => showToast('🗑️ Sistema removido.', 'info'))
-    .catch(() => showToast('❌ Erro ao remover.', 'error'));
+  try {
+    await db.ref(`${DB_PATH}/${id}`).remove();
+    showToast('🗑️ Sistema removido.', 'info');
+  } catch (e) { writeError(e); }
+}
+
+function writeError(e) {
+  console.error(e);
+  const denied = /permission[_-]denied/i.test(`${e.code} ${e.message}`);
+  showToast(denied ? '❌ O Firebase recusou. Confira sua permissão e os dados.' : '❌ Não foi possível salvar.', 'error');
 }
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
-function openOverlay(id)  { document.getElementById(id).classList.add('open'); }
-function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
+function openOverlay(id)  { $(id).classList.add('open'); }
+function closeOverlay(id) { $(id).classList.remove('open'); }
 
 let toastTimer;
-function showToast(msg, type='success') {
-  const el = document.getElementById('toast');
-  el.textContent = msg; el.className = `toast ${type} show`;
+function showToast(msg, type = 'success') {
+  const t = $('toast');
+  t.textContent = msg; t.className = `toast ${type} show`;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3400);
 }
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeOverlay('loginOverlay'); closeOverlay('formOverlay'); }
+  if (e.key === 'Escape') { closeLogin(); closeOverlay('formOverlay'); }
 });
 
-// ─── AUTO-INICIAR DIRETO COM URL FIREBASE CONFIGURADA ────────────────────────
-const FIREBASE_URL = 'https://termoplast-portal-default-rtdb.firebaseio.com/';
-window.addEventListener('load', () => {
-  savedFbUrl = FIREBASE_URL;
-  localStorage.setItem(LS_KEY, FIREBASE_URL);
-  initApp();
-});
+window.addEventListener('load', initApp);
 </script>
 
 <!-- PWA -->
