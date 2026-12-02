@@ -103,7 +103,25 @@
   .spin { width:36px; height:36px; border:4px solid #dce3ee; border-top-color:var(--navy); border-radius:50%; animation:spin .8s linear infinite; }
   @keyframes spin { to{transform:rotate(360deg)} }
 
-  @media (max-width:600px) { .hero h1{font-size:21px} .grid{grid-template-columns:1fr 1fr;gap:12px} .modal{padding:20px} }
+  /* ABAS: cada sistema abre dentro do portal */
+  .tabbar { position: sticky; top: 62px; z-index: 90; background: #fff; border-bottom: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .tabbar-inner { display: flex; gap: 2px; overflow-x: auto; padding: 0 12px; scrollbar-width: thin; }
+  .tab { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border: none; border-bottom: 3px solid transparent; background: none; color: var(--muted); font: 600 13px 'Segoe UI', system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+  .tab:hover { color: var(--text); background: #f4f7fb; }
+  .tab.active { color: var(--text); border-bottom-color: var(--tab-color, var(--navy)); }
+  #systemView { display: none; flex-direction: column; height: calc(100vh - 107px); height: calc(100dvh - 107px); }
+  body.viewing-system #home { display: none; }
+  body.viewing-system #systemView { display: flex; }
+  .sys-toolbar { display: flex; align-items: center; gap: 8px; padding: 6px 14px; background: #f8fafc; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+  .sys-name { font-weight: 700; color: var(--text); margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sys-btn { padding: 5px 10px; border-radius: 7px; border: 1.5px solid var(--border); background: #fff; color: var(--navy); font: 600 12px 'Segoe UI', system-ui, sans-serif; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .sys-btn:hover { border-color: var(--navy); }
+  .sys-frames { position: relative; flex: 1; background: #fff; }
+  .sys-frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+  .sys-loading { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #fff; color: var(--muted); font-size: 13px; text-align: center; padding: 20px; }
+  .sys-loading.show { display: flex; }
+
+  @media (max-width:600px) { .hero h1{font-size:21px} .grid{grid-template-columns:1fr 1fr;gap:12px} .modal{padding:20px} .sys-btn .lbl{display:none} }
   @media (max-width:400px) { .grid{grid-template-columns:1fr} }
 </style>
 </head>
@@ -128,6 +146,26 @@
     </div>
   </header>
 
+  <nav class="tabbar" aria-label="Sistemas">
+    <div class="tabbar-inner" id="tabBar" role="tablist"></div>
+  </nav>
+
+  <div id="systemView">
+    <div class="sys-toolbar">
+      <span class="sys-name" id="sysName"></span>
+      <button class="sys-btn" type="button" onclick="reloadActive()" title="Recarregar este sistema">↻ <span class="lbl">Recarregar</span></button>
+      <a class="sys-btn" id="sysOpen" target="_blank" rel="noopener noreferrer" title="Abrir este sistema em uma nova janela">↗ <span class="lbl">Abrir em nova janela</span></a>
+    </div>
+    <div class="sys-frames" id="sysFrames">
+      <div class="sys-loading" id="sysLoading">
+        <div class="spin"></div>
+        <div>Carregando…</div>
+        <div style="font-size:11px">Alguns sistemas demoram até 1 minuto na primeira vez.<br>Se não abrir, use <strong>Abrir em nova janela</strong>.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="home">
   <div class="hero">
     <div class="hero-inner">
       <h1>Sistemas Internos</h1>
@@ -145,6 +183,7 @@
     <div class="install-tip">
       💡 <strong>Instalar como ícone:</strong> Chrome/Edge → ícone (⊕) na barra de endereços&nbsp;·&nbsp;iPhone Safari → Compartilhar → "Adicionar à Tela de Início"&nbsp;·&nbsp;Android Chrome → Menu ⋮ → "Adicionar à tela inicial"
     </div>
+  </div>
   </div>
 </div>
 
@@ -263,6 +302,9 @@ function listenSystems() {
     systems = list.sort((a, b) => a.order - b.order);
     if (!getCats().includes(filterCat)) filterCat = 'Todos';
     render();
+    syncFrames();
+    systemsLoaded = true;
+    route();
   }, err => {
     console.error(err);
     setSyncStatus('error');
@@ -339,8 +381,15 @@ function renderCards() {
 
     const href = safeUrl(s.url);
     const body = el(href ? 'a' : 'div', 'card-body');
-    if (href) { body.href = href; body.target = '_blank'; body.rel = 'noopener noreferrer'; }
-    else body.title = 'Link não configurado';
+    if (href) {
+      body.href = href; body.target = '_blank'; body.rel = 'noopener noreferrer';
+      // Clique normal abre na aba do portal; Ctrl/Shift/botão do meio continuam abrindo em nova janela.
+      body.onclick = e => {
+        if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        goTo(s.id);
+      };
+    } else body.title = 'Link não configurado';
 
     const cat = el('div', 'card-cat', s.category);
     cat.style.color = s.color;
@@ -362,6 +411,90 @@ function renderCards() {
 }
 
 function render() { renderCatPills(); renderCards(); }
+
+// ─── ABAS (cada sistema abre dentro do portal, num iframe) ────────────────────
+// Cada aba guarda a sua tela: trocar de aba não recarrega o sistema.
+const frames = new Map();   // id do sistema -> { iframe, url, loaded }
+let systemsLoaded = false;
+let activeTab = 'home';
+
+function openable() { return systems.filter(s => safeUrl(s.url)); }
+
+function renderTabs() {
+  const tab = (id, label, color) => {
+    const b = el('button', 'tab' + (id === activeTab ? ' active' : ''), label);
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(id === activeTab));
+    if (color) b.style.setProperty('--tab-color', color);
+    b.onclick = () => goTo(id === 'home' ? null : id);
+    return b;
+  };
+  $('tabBar').replaceChildren(tab('home', '🏠 Início'), ...openable().map(s => tab(s.id, `${s.icon} ${s.name}`, s.color)));
+  $('tabBar').querySelector('.tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+// Remove abas de sistemas apagados ou com link alterado (recriadas ao abrir).
+function syncFrames() {
+  for (const [id, f] of frames) {
+    const s = systems.find(x => x.id === id);
+    if (!s || safeUrl(s.url) !== f.url) { f.iframe.remove(); frames.delete(id); }
+  }
+}
+
+function goTo(id) {
+  const target = id ? '#sistema=' + encodeURIComponent(id) : location.pathname + location.search;
+  if (target !== (id ? location.hash : location.pathname + location.search + location.hash)) history.pushState(null, '', target);
+  route();
+}
+
+function route() {
+  if (!systemsLoaded) return;
+  const m = location.hash.match(/^#sistema=(.+)$/);
+  let id = null;
+  if (m) { try { id = decodeURIComponent(m[1]); } catch { id = null; } }
+  const s = id ? openable().find(x => x.id === id) : null;
+  if (id && !s) history.replaceState(null, '', location.pathname + location.search);
+  show(s || null);
+}
+
+function show(s) {
+  activeTab = s ? s.id : 'home';
+  document.body.classList.toggle('viewing-system', !!s);
+  document.title = s ? `${s.name} – Termoplast` : 'Termoplast – Portal de Sistemas';
+  if (s) {
+    const url = safeUrl(s.url);
+    let f = frames.get(s.id);
+    if (!f) {
+      const iframe = document.createElement('iframe');
+      iframe.title = s.name;
+      iframe.allow = 'clipboard-write; fullscreen';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      f = { iframe, url, loaded: false };
+      iframe.addEventListener('load', () => { f.loaded = true; if (activeTab === s.id) $('sysLoading').classList.remove('show'); });
+      iframe.src = url;
+      frames.set(s.id, f);
+      $('sysFrames').append(iframe);
+    }
+    for (const [fid, x] of frames) x.iframe.hidden = fid !== s.id;
+    $('sysLoading').classList.toggle('show', !f.loaded);
+    $('sysName').textContent = `${s.icon} ${s.name}`;
+    $('sysOpen').href = url;
+    window.scrollTo(0, 0);
+  }
+  renderTabs();
+}
+
+function reloadActive() {
+  const f = frames.get(activeTab);
+  if (!f) return;
+  f.loaded = false;
+  $('sysLoading').classList.add('show');
+  f.iframe.src = f.url;
+}
+
+window.addEventListener('popstate', route);
+window.addEventListener('hashchange', route);
 
 // ─── LOGIN ────────────────────────────────────────────────────────────────────
 function setAdmin(value) {
